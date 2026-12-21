@@ -1,19 +1,21 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Box, Cpu, Layers3, Search, RotateCcw, Maximize2, ChevronRight, CircleHelp, SlidersHorizontal, CircuitBoard, Sparkles, Menu, X, ScanEye, Crosshair, RotateCw } from 'lucide-react';
 import { ModelViewer } from './components/ModelViewer';
-import { cpuModel } from './data/models/cpu';
+import { modelCatalog } from './data/models';
 import { useExplorerStore } from './store/useExplorerStore';
 
 const categories = [
-  { name: 'Всё', count: '01', icon: Layers3 },
-  { name: 'Электроника', count: '—', icon: CircuitBoard },
+  { name: 'Всё', count: '03', icon: Layers3 },
+  { name: 'Электроника', count: '01', icon: CircuitBoard },
   { name: 'Компьютерная техника', count: '01', icon: Cpu },
-  { name: 'Механизмы', count: '—', icon: SlidersHorizontal },
+  { name: 'Механизмы', count: '01', icon: SlidersHorizontal },
   { name: 'Транспорт', count: '—', icon: Box },
 ];
 
 export default function App() {
   const [activeCategory, setActiveCategory] = useState('Всё');
+  const [activeModelId, setActiveModelId] = useState('silicon-core-x1');
+  const activeModel = modelCatalog.find((model) => model.id === activeModelId) ?? modelCatalog[0];
   const [query, setQuery] = useState('');
   const [mobileMenu, setMobileMenu] = useState(false);
   const [tab, setTab] = useState<'overview' | 'components'>('components');
@@ -28,9 +30,16 @@ export default function App() {
   const autoRotate = useExplorerStore((s) => s.autoRotate);
   const setAutoRotate = useExplorerStore((s) => s.setAutoRotate);
   const resetCamera = useExplorerStore((s) => s.resetCamera);
-  const selected = useMemo(() => cpuModel.components.find((p) => p.id === selectedId) ?? cpuModel.components[0], [selectedId]);
+  useEffect(() => {
+    setSelected(activeModel.components[0]?.id ?? '');
+    setExplode(0);
+    setXray(false);
+    setIsolateSelected(false);
+    resetCamera();
+  }, [activeModelId]);
+  const selected = useMemo(() => activeModel.components.find((p) => p.id === selectedId) ?? cpuModel.components[0], [selectedId]);
   const filtered = cpuModel.components.filter((p) => p.name.toLowerCase().includes(query.toLowerCase()));
-  const visibleModel = activeCategory === 'Всё' || activeCategory === cpuModel.category;
+  const visibleModels = modelCatalog.filter((model) => activeCategory === 'Всё' || model.category === activeCategory);
   useEffect(() => {
     const handleShortcut = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
@@ -54,20 +63,20 @@ export default function App() {
       {mobileMenu && <div className="mobile-menu"><a href="#explore" onClick={() => setMobileMenu(false)}>Исследовать</a><a href="#library" onClick={() => setMobileMenu(false)}>Библиотека</a><a href="#about" onClick={() => setMobileMenu(false)}>О проекте</a></div>}
 
       <main id="explore">
-        <section className="intro-row"><div><div className="eyebrow"><span /> ВИРТУАЛЬНАЯ ЛАБОРАТОРИЯ ИНЖЕНЕРИИ</div><h1>Пойми, как устроен<br /><span>этот мир.</span></h1><p className="intro-copy">Исследуй реальные принципы работы вещей. Разбирай сложные устройства на компоненты и изучай каждую деталь в интерактивном 3D.</p></div><div className="intro-stat"><strong>01</strong><span>ОБЪЕКТ В БИБЛИОТЕКЕ</span><div className="stat-line" /></div></section>
+        <section className="intro-row"><div><div className="eyebrow"><span /> ВИРТУАЛЬНАЯ ЛАБОРАТОРИЯ ИНЖЕНЕРИИ</div><h1>Пойми, как устроен<br /><span>этот мир.</span></h1><p className="intro-copy">Исследуй реальные принципы работы вещей. Разбирай сложные устройства на компоненты и изучай каждую деталь в интерактивном 3D.</p></div><div className="intro-stat"><strong>03</strong><span>ОБЪЕКТА В БИБЛИОТЕКЕ</span><div className="stat-line" /></div></section>
 
         <section className="workspace">
           <aside className="sidebar">
-            <div className="side-heading">КАТЕГОРИИ <span>01 / 05</span></div>
-            <div className="category-list">{categories.map(({ name, count, icon: Icon }) => <button key={name} className={activeCategory === name ? 'category active' : 'category'} disabled={count === '—'} onClick={() => setActiveCategory(name)}><Icon size={16} /><span>{name}</span><small>{count}</small></button>)}</div>
+            <div className="side-heading">КАТЕГОРИИ <span>03 / 05</span></div>
+            <div className="category-list">{categories.map(({ name, count, icon: Icon }) => <button key={name} className={activeCategory === name ? 'category active' : 'category'} onClick={() => setActiveCategory(name)}><Icon size={16} /><span>{name}</span><small>{count}</small></button>)}</div>
             <div className="side-divider" />
             <div className="side-heading">БИБЛИОТЕКА <span>01</span></div>
-            <button className="library-card selected" disabled={!visibleModel}><div className="library-thumb"><Cpu size={24} /></div><div><strong>Silicon Core X1</strong><small>Процессор · {cpuModel.componentCount} компонентов</small><span className="level">НАЧАЛЬНЫЙ УРОВЕНЬ</span></div></button>{!visibleModel && <div className="category-empty">В этой категории пока нет опубликованных объектов.</div>}
+            {visibleModels.map((model) => <button key={model.id} className={activeModelId === model.id ? 'library-card selected' : 'library-card'} onClick={() => setActiveModelId(model.id)}><div className="library-thumb">{model.id === 'silicon-core-x1' ? <Cpu size={24} /> : model.id === 'smartphone-s01' ? <CircuitBoard size={24} /> : <SlidersHorizontal size={24} />}</div><div><strong>{model.name}</strong><small>{model.category} · {model.componentCount} компонентов</small><span className="level">{model.difficulty.toUpperCase()} УРОВЕНЬ</span></div></button>)}{visibleModels.length === 0 && <div className="category-empty">В этой категории пока нет опубликованных объектов.</div>}
             <div className="sidebar-note"><Sparkles size={15} /><span>Новые объекты будут появляться по мере развития библиотеки.</span></div>
           </aside>
 
           <section className="model-workspace">
-            <div className="model-toolbar"><div><span className="crumb">БИБЛИОТЕКА</span><ChevronRight size={13} /><strong>Silicon Core X1</strong></div><div className="toolbar-actions">
+            <div className="model-toolbar"><div><span className="crumb">БИБЛИОТЕКА</span><ChevronRight size={13} /><strong>{activeModel.name}</strong></div><div className="toolbar-actions">
                 <span className="live-tag">PROCEDURAL / 3D</span>
                 <button className={xray ? 'icon-button toolbar-toggle active' : 'icon-button toolbar-toggle'} title="Рентгеновский режим" aria-pressed={xray} onClick={() => setXray(!xray)}><ScanEye size={16} /></button>
                 <button className={isolateSelected ? 'icon-button toolbar-toggle active' : 'icon-button toolbar-toggle'} title="Изолировать выбранную деталь" aria-pressed={isolateSelected} onClick={() => setIsolateSelected(!isolateSelected)}><Crosshair size={16} /></button>
@@ -77,7 +86,7 @@ export default function App() {
               </div></div>
             <ModelViewer components={cpuModel.components} />
             <div className="explosion-control"><div className="control-label"><span><Layers3 size={15} /> СТЕПЕНЬ РАЗБОРКИ</span><strong>{Math.round(explode * 100)}<small>%</small></strong></div><div className="explosion-presets"><button onClick={() => setExplode(0)}>Собрать</button><button onClick={() => setExplode(0.5)}>50%</button><button onClick={() => setExplode(1)}>Разобрать</button></div><input aria-label="Степень разборки" type="range" min="0" max="1" step="0.01" value={explode} onChange={(e) => setExplode(Number(e.target.value))} style={{ '--range-progress': explode * 100 + '%' } as React.CSSProperties} /><div className="range-labels"><span>СОБРАНО</span><span>РАЗОБРАНО</span></div></div>
-            <div className="model-caption"><div><span className="caption-index">01</span><div><strong>{cpuModel.name}</strong><small>{cpuModel.description}</small></div></div><span className="component-total">{cpuModel.componentCount} УЗЛОВ</span></div>
+            <div className="model-caption"><div><span className="caption-index">01</span><div><strong>{activeModel.name}</strong><small>{activeModel.description}</small></div></div><span className="component-total">{cpuModel.componentCount} УЗЛОВ</span></div>
           </section>
 
           <aside className="inspector">
@@ -87,7 +96,7 @@ export default function App() {
           </aside>
         </section>
 
-        <section className="bottom-strip" id="library"><div><span className="bottom-icon"><Sparkles size={17} /></span><div><strong>Это только начало.</strong><small>Disassemble будет расти вместе с твоим любопытством.</small></div></div><span className="build-label">BUILD 0.1.0 <i /> EARLY ACCESS</span></section>
+        <section className="bottom-strip" id="library"><div><span className="bottom-icon"><Sparkles size={17} /></span><div><strong>Это только начало.</strong><small>Disassemble будет расти вместе с твоим любопытством.</small></div></div><span className="build-label">BUILD 0.2.0 <i /> EARLY ACCESS</span></section>
       </main>
       <footer id="about"><span>DISASSEMBLE © 2026</span><span>UNDERSTAND EVERYTHING.</span><span>СОЗДАНО ДЛЯ ЛЮБОЗНАТЕЛЬНЫХ</span></footer>
     </div>
