@@ -1,0 +1,29 @@
+import type { ProceduralModel } from '../../types/model';
+
+export const phoneModel: ProceduralModel = {
+  id: 'smartphone-s01',
+  name: 'Смартфон S-01',
+  category: 'Электроника',
+  description: 'Учебная модель современного смартфона с экраном, аккумулятором, платой, камерами и корпусными элементами. Компоновка условная, не копирует конкретную модель.',
+  difficulty: 'Средний',
+  componentCount: 0,
+  components: [
+    { id: 'frame', name: 'Средняя рама', kind: 'package', shape: 'box', description: 'Основная несущая рамка корпуса.', purpose: 'Соединяет переднюю и заднюю части и удерживает внутренние компоненты.', material: 'Алюминиевый сплав (условно)', position: [0, 0, 0], size: [1.5, 0.16, 3.05], color: '#68778b', explode: [0, 0.9, 0] },
+    { id: 'display', name: 'Дисплейный модуль', kind: 'detail', shape: 'box', description: 'Сборка экрана с сенсорным слоем.', purpose: 'Отображает изображение и регистрирует касания.', material: 'Стекло и OLED-панель (условно)', position: [0, 0.11, 0], size: [1.43, 0.055, 2.96], color: '#536f9e', explode: [0, 1.35, 0] },
+    { id: 'glass', name: 'Защитное стекло', kind: 'detail', shape: 'box', description: 'Внешний прозрачный слой дисплея.', purpose: 'Защищает экран от царапин и ударов.', material: 'Закалённое стекло', position: [0, 0.145, 0], size: [1.4, 0.018, 2.92], color: '#9db9d8', explode: [0, 1.65, 0], parentId: 'display' },
+    { id: 'battery', name: 'Аккумулятор', kind: 'board', shape: 'box', description: 'Плоский литий-ионный аккумуляторный блок.', purpose: 'Хранит энергию и питает электронные узлы смартфона.', material: 'Литий-ионная ячейка (условно)', position: [0, -0.1, 0.12], size: [1.15, 0.075, 1.45], color: '#b9c3cf', explode: [0, -0.65, 0.1] },
+    { id: 'mainboard', name: 'Материнская плата', kind: 'board', shape: 'box', description: 'Основная печатная плата смартфона.', purpose: 'Соединяет процессор, память, питание, радиомодули и периферию.', material: 'Стеклотекстолит и медь', position: [0, -0.105, -1.12], size: [1.12, 0.055, 0.72], color: '#286b57', explode: [0, -1.05, -1.2] },
+    { id: 'soc', name: 'Система-на-кристалле', kind: 'silicon', shape: 'box', description: 'Условный корпус основного вычислительного чипа.', purpose: 'Выполняет вычисления и управляет основными функциями устройства.', material: 'Кремниевый кристалл в корпусе', position: [0.1, -0.055, -1.13], size: [0.38, 0.06, 0.38], color: '#7862c8', explode: [0.25, -1.45, -1.45], parentId: 'mainboard' },
+    { id: 'memory', name: 'Микросхема памяти', kind: 'silicon', shape: 'box', description: 'Условный корпус микросхемы памяти.', purpose: 'Хранит данные и программы во время работы устройства.', material: 'Полупроводниковый корпус', position: [-0.32, -0.055, -1.13], size: [0.25, 0.045, 0.28], color: '#927dd8', explode: [-0.3, -1.4, -1.42], parentId: 'mainboard' },
+    { id: 'camera-main', name: 'Основная камера', kind: 'detail', shape: 'lens', description: 'Модуль основной задней камеры.', purpose: 'Формирует изображение с помощью объектива и сенсора.', material: 'Стекло, металл и кремниевый сенсор', position: [0.43, -0.08, -1.32], size: [0.34, 0.09, 0.34], color: '#9bb8d7', explode: [0.7, -1.35, -1.65] },
+    { id: 'camera-wide', name: 'Широкоугольная камера', kind: 'detail', shape: 'lens', description: 'Дополнительный модуль камеры.', purpose: 'Снимает с более широким углом обзора.', material: 'Стекло и металл', position: [0.43, -0.08, -0.92], size: [0.28, 0.08, 0.28], color: '#829dbb', explode: [0.8, -1.55, -1.05] },
+    { id: 'speaker', name: 'Нижний динамик', kind: 'detail', shape: 'box', description: 'Акустический модуль в нижней части корпуса.', purpose: 'Преобразует электрический сигнал в звук.', material: 'Магнит, катушка и мембрана', position: [0.35, -0.1, 1.34], size: [0.55, 0.08, 0.22], color: '#7d8798', explode: [0.6, -0.95, 1.55] },
+    { id: 'usb', name: 'Разъём USB-C', kind: 'contact', shape: 'box', description: 'Универсальный разъём питания и передачи данных.', purpose: 'Обеспечивает зарядку и проводное подключение.', material: 'Металл и полимер', position: [0, -0.08, 1.48], size: [0.34, 0.1, 0.13], color: '#c0c8d3', explode: [0, -1.35, 1.8] },
+    { id: 'wireless-coil', name: 'Катушка беспроводной зарядки', kind: 'detail', shape: 'ring', description: 'Плоская индукционная катушка.', purpose: 'Принимает энергию от внешней зарядной площадки.', material: 'Медный провод и полимер', position: [0, -0.16, 0.12], size: [0.92, 0.055, 0.92], color: '#d4a65c', explode: [0, -1.35, 0.35] },
+    { id: 'back-cover', name: 'Задняя крышка', kind: 'package', shape: 'box', description: 'Внешняя задняя панель смартфона.', purpose: 'Закрывает корпус и защищает внутренние компоненты.', material: 'Стекло или композит (условно)', position: [0, -0.2, 0], size: [1.48, 0.045, 3.02], color: '#65728a', explode: [0, -1.75, 0] },
+    { id: 'buttons', name: 'Боковые кнопки', kind: 'detail', shape: 'box', description: 'Механические боковые элементы управления.', purpose: 'Позволяют регулировать громкость и включать устройство.', material: 'Металл', position: [0.77, 0, -0.6], size: [0.045, 0.12, 0.52], color: '#aeb8c9', explode: [0.9, 0.15, -0.6] },
+    { id: 'sim-tray', name: 'Лоток SIM-карты', kind: 'detail', shape: 'box', description: 'Съёмный лоток для SIM-карты.', purpose: 'Фиксирует SIM-карту в устройстве.', material: 'Металл', position: [-0.77, 0, -0.75], size: [0.04, 0.1, 0.48], color: '#aeb8c9', explode: [-0.95, 0.1, -0.75] },
+    { id: 'flash', name: 'Светодиодная вспышка', kind: 'detail', shape: 'cylinder', description: 'Светодиодный источник света рядом с камерой.', purpose: 'Освещает сцену при съёмке в темноте.', material: 'Полупроводник и оптика', position: [0.43, -0.08, -0.65], size: [0.13, 0.06, 0.13], color: '#f5e7b0', explode: [0.7, -1.25, -0.7] },
+  ],
+};
+phoneModel.componentCount = phoneModel.components.length;
