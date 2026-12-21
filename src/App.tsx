@@ -37,9 +37,14 @@ export default function App() {
     setIsolateSelected(false);
     resetCamera();
   }, [activeModelId]);
-  const selected = useMemo(() => activeModel.components.find((p) => p.id === selectedId) ?? activeModel.components[0], [selectedId]);
+  const selected = useMemo(() => activeModel.components.find((p) => p.id === selectedId) ?? activeModel.components[0], [selectedId, activeModel]);
   const filtered = activeModel.components.filter((p) => p.name.toLowerCase().includes(query.toLowerCase()));
   const visibleModels = modelCatalog.filter((model) => activeCategory === 'Всё' || model.category === activeCategory);
+  useEffect(() => {
+    if (visibleModels.length > 0 && !visibleModels.some((model) => model.id === activeModelId)) {
+      setActiveModelId(visibleModels[0].id);
+    }
+  }, [activeCategory, activeModelId]);
   useEffect(() => {
     const handleShortcut = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
@@ -70,7 +75,7 @@ export default function App() {
             <div className="side-heading">КАТЕГОРИИ <span>03 / 05</span></div>
             <div className="category-list">{categories.map(({ name, count, icon: Icon }) => <button key={name} className={activeCategory === name ? 'category active' : 'category'} onClick={() => setActiveCategory(name)}><Icon size={16} /><span>{name}</span><small>{count}</small></button>)}</div>
             <div className="side-divider" />
-            <div className="side-heading">БИБЛИОТЕКА <span>01</span></div>
+            <div className="side-heading">БИБЛИОТЕКА <span>03</span></div>
             {visibleModels.map((model) => <button key={model.id} className={activeModelId === model.id ? 'library-card selected' : 'library-card'} onClick={() => setActiveModelId(model.id)}><div className="library-thumb">{model.id === 'silicon-core-x1' ? <Cpu size={24} /> : model.id === 'smartphone-s01' ? <CircuitBoard size={24} /> : <SlidersHorizontal size={24} />}</div><div><strong>{model.name}</strong><small>{model.category} · {model.componentCount} компонентов</small><span className="level">{model.difficulty.toUpperCase()} УРОВЕНЬ</span></div></button>)}{visibleModels.length === 0 && <div className="category-empty">В этой категории пока нет опубликованных объектов.</div>}
             <div className="sidebar-note"><Sparkles size={15} /><span>Новые объекты будут появляться по мере развития библиотеки.</span></div>
           </aside>
