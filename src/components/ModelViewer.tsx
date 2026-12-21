@@ -66,7 +66,6 @@ export function ModelViewer({ components }: { components: ModelComponent[] }) {
   const explode = useExplorerStore((s) => s.explode);
   const xray = useExplorerStore((s) => s.xray);
   const autoRotate = useExplorerStore((s) => s.autoRotate);
-  const setSelected = useExplorerStore((s) => s.setSelected);
 
   return (
     <div className="viewer-canvas">
