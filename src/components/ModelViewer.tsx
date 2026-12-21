@@ -1,7 +1,6 @@
 import { Canvas, useThree } from '@react-three/fiber';
 import { ContactShadows, Environment, OrbitControls, RoundedBox } from '@react-three/drei';
 import { useEffect, useMemo } from 'react';
-import * as THREE from 'three';
 import type { ModelComponent } from '../types/model';
 import { useExplorerStore } from '../store/useExplorerStore';
 
@@ -72,6 +71,7 @@ function Part({ part, amount }: { part: ModelComponent; amount: number }) {
   const selectedId = useExplorerStore((s) => s.selectedId);
   const setSelected = useExplorerStore((s) => s.setSelected);
   const isolateSelected = useExplorerStore((s) => s.isolateSelected);
+  const xray = useExplorerStore((s) => s.xray);
   const selected = selectedId === part.id;
   const position = useMemo(() => part.position.map((v, i) => v + part.explode[i] * amount) as [number, number, number], [part, amount]);
 
@@ -81,7 +81,7 @@ function Part({ part, amount }: { part: ModelComponent; amount: number }) {
       const column = index % 12;
       return <mesh key={index} position={[-0.92 + column * 0.167, -0.018, -0.92 + row * 0.167]} castShadow><boxGeometry args={[0.095, 0.014, 0.095]} /><meshStandardMaterial color="#d8b76a" metalness={0.92} roughness={0.2}  transparent={xray} opacity={xray ? 0.28 : 1} depthWrite={!xray} /></mesh>;
     })}</group> : <DetailedGeometry part={part} selected={selected} />}
-    {selected && <mesh><boxGeometry args={part.size.map((v) => v * 1.025) as [number, number, number]} /><meshBasicMaterial color="#c9aaff" wireframe transparent opacity={0.38}  transparent={xray} opacity={xray ? 0.28 : 1} depthWrite={!xray} /></mesh>}
+    {selected && <mesh><boxGeometry args={part.size.map((v) => v * 1.025) as [number, number, number]} /><meshBasicMaterial color="#c9aaff" wireframe transparent opacity={0.38} depthWrite={false} /></mesh>}
   </group>;
 }
 
