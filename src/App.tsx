@@ -30,6 +30,7 @@ export default function App() {
   const resetCamera = useExplorerStore((s) => s.resetCamera);
   const selected = useMemo(() => cpuModel.components.find((p) => p.id === selectedId) ?? cpuModel.components[0], [selectedId]);
   const filtered = cpuModel.components.filter((p) => p.name.toLowerCase().includes(query.toLowerCase()));
+  const visibleModel = activeCategory === 'Всё' || activeCategory === cpuModel.category;
   useEffect(() => {
     const handleShortcut = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
@@ -58,10 +59,10 @@ export default function App() {
         <section className="workspace">
           <aside className="sidebar">
             <div className="side-heading">КАТЕГОРИИ <span>01 / 05</span></div>
-            <div className="category-list">{categories.map(({ name, count, icon: Icon }) => <button key={name} className={activeCategory === name ? 'category active' : 'category'} onClick={() => setActiveCategory(name)}><Icon size={16} /><span>{name}</span><small>{count}</small></button>)}</div>
+            <div className="category-list">{categories.map(({ name, count, icon: Icon }) => <button key={name} className={activeCategory === name ? 'category active' : 'category'} disabled={count === '—'} onClick={() => setActiveCategory(name)}><Icon size={16} /><span>{name}</span><small>{count}</small></button>)}</div>
             <div className="side-divider" />
             <div className="side-heading">БИБЛИОТЕКА <span>01</span></div>
-            <button className="library-card selected"><div className="library-thumb"><Cpu size={24} /></div><div><strong>Silicon Core X1</strong><small>Процессор · 9 компонентов</small><span className="level">НАЧАЛЬНЫЙ УРОВЕНЬ</span></div></button>
+            <button className="library-card selected" disabled={!visibleModel}><div className="library-thumb"><Cpu size={24} /></div><div><strong>Silicon Core X1</strong><small>Процессор · {cpuModel.componentCount} компонентов</small><span className="level">НАЧАЛЬНЫЙ УРОВЕНЬ</span></div></button>{!visibleModel && <div className="category-empty">В этой категории пока нет опубликованных объектов.</div>}
             <div className="sidebar-note"><Sparkles size={15} /><span>Новые объекты будут появляться по мере развития библиотеки.</span></div>
           </aside>
 
