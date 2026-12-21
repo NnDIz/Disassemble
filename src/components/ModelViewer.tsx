@@ -17,12 +17,6 @@ function CameraReset() {
   return null;
 }
 
-function Surface({ color, metalness = 0.35, roughness = 0.32, transparent = false }: { color: string; metalness?: number; roughness?: number; transparent?: boolean }) {
-  const selected = useExplorerStore((s) => s.selectedId);
-  const xray = useExplorerStore((s) => s.xray);
-  return <meshStandardMaterial color={color} metalness={metalness} roughness={roughness} transparent={transparent || xray} opacity={xray ? 0.28 : 1} depthWrite={!xray} emissive={selected ? new THREE.Color('#7544ff') : new THREE.Color('#000000')} emissiveIntensity={0} />;
-}
-
 function DetailedGeometry({ part, selected }: { part: ModelComponent; selected: boolean }) {
   const s = part.size;
   const color = selected ? '#e2d5ff' : part.color;
