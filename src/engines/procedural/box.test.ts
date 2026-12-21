@@ -5,8 +5,8 @@ import { cpuModel } from '../../data/models/cpu';
 describe('createProceduralModel', () => {
   it('creates a normalized model with a correct component count', () => {
     const model = createProceduralModel(cpuModel);
-    expect(model.componentCount).toBe(9);
-    expect(model.components).toHaveLength(9);
+    expect(model.componentCount).toBe(14);
+    expect(model.components).toHaveLength(14);
   });
 
   it('clones coordinate tuples instead of sharing mutable arrays', () => {
