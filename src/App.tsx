@@ -1,0 +1,69 @@
+import { useMemo, useState } from 'react';
+import { Box, Cpu, Layers3, Search, RotateCcw, Maximize2, ChevronRight, CircleHelp, SlidersHorizontal, CircuitBoard, Sparkles, Menu, X } from 'lucide-react';
+import { ModelViewer } from './components/ModelViewer';
+import { cpuModel } from './data/models/cpu';
+import { useExplorerStore } from './store/useExplorerStore';
+
+const categories = [
+  { name: 'Всё', count: '01', icon: Layers3 },
+  { name: 'Электроника', count: '—', icon: CircuitBoard },
+  { name: 'Компьютерная техника', count: '01', icon: Cpu },
+  { name: 'Механизмы', count: '—', icon: SlidersHorizontal },
+  { name: 'Транспорт', count: '—', icon: Box },
+];
+
+export default function App() {
+  const [activeCategory, setActiveCategory] = useState('Всё');
+  const [query, setQuery] = useState('');
+  const [mobileMenu, setMobileMenu] = useState(false);
+  const [tab, setTab] = useState<'overview' | 'components'>('components');
+  const selectedId = useExplorerStore((s) => s.selectedId);
+  const setSelected = useExplorerStore((s) => s.setSelected);
+  const explode = useExplorerStore((s) => s.explode);
+  const setExplode = useExplorerStore((s) => s.setExplode);
+  const selected = useMemo(() => cpuModel.components.find((p) => p.id === selectedId) ?? cpuModel.components[0], [selectedId]);
+  const filtered = cpuModel.components.filter((p) => p.name.toLowerCase().includes(query.toLowerCase()));
+
+  return (
+    <div className="app-shell">
+      <header className="topbar">
+        <a className="brand" href="#"><span className="brand-mark"><Box size={19} /></span><span>DISASSEMBLE<span className="brand-dot">.</span><small>ENGINEERING EXPLORER</small></span></a>
+        <nav className="top-nav"><a className="nav-active" href="#explore">Исследовать</a><a href="#library">Библиотека</a><a href="#about">О проекте</a></nav>
+        <div className="top-actions"><span className="status-pill"><i /> СИСТЕМА АКТИВНА</span><button className="icon-button mobile-toggle" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Открыть меню">{mobileMenu ? <X /> : <Menu />}</button><div className="avatar">D</div></div>
+      </header>
+
+      {mobileMenu && <div className="mobile-menu"><a href="#explore" onClick={() => setMobileMenu(false)}>Исследовать</a><a href="#library" onClick={() => setMobileMenu(false)}>Библиотека</a><a href="#about" onClick={() => setMobileMenu(false)}>О проекте</a></div>}
+
+      <main id="explore">
+        <section className="intro-row"><div><div className="eyebrow"><span /> ВИРТУАЛЬНАЯ ЛАБОРАТОРИЯ ИНЖЕНЕРИИ</div><h1>Пойми, как устроен<br /><span>этот мир.</span></h1><p className="intro-copy">Исследуй реальные принципы работы вещей. Разбирай сложные устройства на компоненты и изучай каждую деталь в интерактивном 3D.</p></div><div className="intro-stat"><strong>01</strong><span>ОБЪЕКТ В БИБЛИОТЕКЕ</span><div className="stat-line" /></div></section>
+
+        <section className="workspace">
+          <aside className="sidebar">
+            <div className="side-heading">КАТЕГОРИИ <span>01 / 05</span></div>
+            <div className="category-list">{categories.map(({ name, count, icon: Icon }) => <button key={name} className={activeCategory === name ? 'category active' : 'category'} onClick={() => setActiveCategory(name)}><Icon size={16} /><span>{name}</span><small>{count}</small></button>)}</div>
+            <div className="side-divider" />
+            <div className="side-heading">БИБЛИОТЕКА <span>01</span></div>
+            <button className="library-card selected"><div className="library-thumb"><Cpu size={24} /></div><div><strong>Silicon Core X1</strong><small>Процессор · 9 компонентов</small><span className="level">НАЧАЛЬНЫЙ УРОВЕНЬ</span></div></button>
+            <div className="sidebar-note"><Sparkles size={15} /><span>Новые объекты будут появляться по мере развития библиотеки.</span></div>
+          </aside>
+
+          <section className="model-workspace">
+            <div className="model-toolbar"><div><span className="crumb">БИБЛИОТЕКА</span><ChevronRight size={13} /><strong>Silicon Core X1</strong></div><div className="toolbar-actions"><span className="live-tag">PROCEDURAL / 3D</span><button className="icon-button" title="Сбросить разборку" onClick={() => setExplode(0)}><RotateCcw size={16} /></button><button className="icon-button" title="Полноэкранный режим" onClick={() => document.querySelector('.viewer-canvas')?.requestFullscreen()}><Maximize2 size={16} /></button></div></div>
+            <ModelViewer components={cpuModel.components} />
+            <div className="explosion-control"><div className="control-label"><span><Layers3 size={15} /> СТЕПЕНЬ РАЗБОРКИ</span><strong>{Math.round(explode * 100)}<small>%</small></strong></div><input aria-label="Степень разборки" type="range" min="0" max="1" step="0.01" value={explode} onChange={(e) => setExplode(Number(e.target.value))} style={{ '--range-progress': explode * 100 + '%' } as React.CSSProperties} /><div className="range-labels"><span>СОБРАНО</span><span>РАЗОБРАНО</span></div></div>
+            <div className="model-caption"><div><span className="caption-index">01</span><div><strong>{cpuModel.name}</strong><small>{cpuModel.description}</small></div></div><span className="component-total">{cpuModel.componentCount} УЗЛОВ</span></div>
+          </section>
+
+          <aside className="inspector">
+            <div className="inspector-tabs"><button className={tab === 'components' ? 'tab active' : 'tab'} onClick={() => setTab('components')}>Компоненты</button><button className={tab === 'overview' ? 'tab active' : 'tab'} onClick={() => setTab('overview')}>Обзор</button></div>
+            {tab === 'components' ? <><div className="inspector-title"><div><span>СТРУКТУРА ОБЪЕКТА</span><strong>Компоненты <small>({filtered.length})</small></strong></div><button className="icon-button"><SlidersHorizontal size={15} /></button></div><label className="search-box"><Search size={15} /><input placeholder="Найти компонент..." value={query} onChange={(e) => setQuery(e.target.value)} /><kbd>⌘ K</kbd></label><div className="component-list">{filtered.map((part, index) => <button key={part.id} className={selectedId === part.id ? 'component-row active' : 'component-row'} onClick={() => setSelected(part.id)}><span className="component-number">{String(index + 1).padStart(2, '0')}</span><span className="component-swatch" style={{ background: part.color }} /><span className="component-name">{part.name}<small>{part.kind === 'silicon' ? 'Полупроводниковый узел' : part.kind === 'contact' || part.kind === 'detail' ? 'Контактная система' : 'Корпусной элемент'}</small></span><ChevronRight size={14} /></button>)}</div></> : <div className="overview-panel"><span>ОБ ОБЪЕКТЕ</span><h3>{cpuModel.name}</h3><p>{cpuModel.description}</p><div className="overview-metric"><strong>{cpuModel.componentCount}</strong><span>смоделированных компонентов</span></div><div className="overview-metric"><strong>3D</strong><span>процедурная геометрия</span></div><div className="overview-disclaimer">Учебная модель. Внутренние узлы условные и не соответствуют конкретному коммерческому процессору.</div></div>}
+            <div className="detail-panel"><div className="detail-kicker">ВЫБРАННЫЙ КОМПОНЕНТ</div><div className="detail-heading"><span className="detail-icon"><Cpu size={17} /></span><h3>{selected.name}</h3></div><p>{selected.description}</p><div className="detail-section"><span>НАЗНАЧЕНИЕ</span><p>{selected.purpose}</p></div><div className="detail-meta"><div><span>МАТЕРИАЛ</span><strong>{selected.material}</strong></div><div><span>ТИП</span><strong>{selected.kind.toUpperCase()}</strong></div></div><button className="learn-more"><CircleHelp size={15} /> Подробнее о компоненте <ChevronRight size={14} /></button></div>
+          </aside>
+        </section>
+
+        <section className="bottom-strip" id="library"><div><span className="bottom-icon"><Sparkles size={17} /></span><div><strong>Это только начало.</strong><small>Disassemble будет расти вместе с твоим любопытством.</small></div></div><span className="build-label">BUILD 0.1.0 <i /> EARLY ACCESS</span></section>
+      </main>
+      <footer id="about"><span>DISASSEMBLE © 2026</span><span>UNDERSTAND EVERYTHING.</span><span>СОЗДАНО ДЛЯ ЛЮБОЗНАТЕЛЬНЫХ</span></footer>
+    </div>
+  );
+}
