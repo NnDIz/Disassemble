@@ -38,6 +38,9 @@ jobs:
       - name: Build Vite application
         run: npm run build
 
+      - name: Run unit tests
+        run: npm run test
+
       - name: Upload compiled site
         uses: actions/upload-pages-artifact@v3
         with:
