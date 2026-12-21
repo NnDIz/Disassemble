@@ -1,9 +1,12 @@
 export type ComponentKind = 'package' | 'board' | 'silicon' | 'contact' | 'substrate' | 'detail';
 
+export type ComponentShape = 'box' | 'cylinder' | 'ring' | 'gear' | 'lens' | 'markers' | 'hand-hour' | 'hand-minute' | 'hand-second' | 'crown' | 'screws';
+
 export interface ModelComponent {
   id: string;
   name: string;
   kind: ComponentKind;
+  shape?: ComponentShape;
   description: string;
   purpose: string;
   material: string;
