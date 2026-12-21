@@ -66,10 +66,11 @@ export function ModelViewer({ components }: { components: ModelComponent[] }) {
   const explode = useExplorerStore((s) => s.explode);
   const xray = useExplorerStore((s) => s.xray);
   const autoRotate = useExplorerStore((s) => s.autoRotate);
+  const setSelected = useExplorerStore((s) => s.setSelected);
 
   return (
     <div className="viewer-canvas">
-      <Canvas camera={{ position: INITIAL_CAMERA, fov: 38 }} shadows dpr={[1, 1.7]}>
+      <Canvas camera={{ position: INITIAL_CAMERA, fov: 38 }} shadows dpr={[1, 1.7]} onPointerMissed={() => setSelected("")}>
         <color attach="background" args={['#0b0914']} />
         <ambientLight intensity={0.8} />
         <directionalLight position={[4, 7, 5]} intensity={2.2} castShadow />
@@ -88,13 +89,6 @@ export function ModelViewer({ components }: { components: ModelComponent[] }) {
           autoRotate={autoRotate}
           autoRotateSpeed={1.2}
         />
-        <mesh
-          visible={false}
-          onPointerMissed={() => setSelected('')}
-        >
-          <sphereGeometry args={[100, 8, 8]} />
-          <meshBasicMaterial />
-        </mesh>
       </Canvas>
       <div className="viewer-hint"><span className="hint-dot" /> Перетаскивай · Колесо мыши — масштаб · Нажми на деталь</div>
       <div className="viewer-axis">3D / {xray ? 'X-RAY VIEW' : 'PROCEDURAL MODEL'}</div>
