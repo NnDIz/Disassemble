@@ -32,4 +32,4 @@ export const watchModel: ProceduralModel = {
     { id: 'screws', name: 'Крепёжные винты', kind: 'detail', shape: 'screws', description: 'Набор условных винтов на платине.', purpose: 'Удерживают мосты и элементы механизма.', material: 'Сталь', position: [0, -0.02, 0], size: [0.09, 0.035, 0.09], color: '#d7dce5', explode: [0, -1.85, 0], parentId: 'movement-plate' },
   ],
 };
-watch.componentCount = watch.components.length;
+watchModel.componentCount = watchModel.components.length;
