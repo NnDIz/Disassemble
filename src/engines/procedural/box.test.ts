@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createProceduralModel } from './box';
 import { cpuModel } from '../../data/models/cpu';
+import { modelCatalog } from '../../data/models';
 
 describe('createProceduralModel', () => {
   it('creates a normalized model with a correct component count', () => {
@@ -37,5 +38,30 @@ describe('createProceduralModel', () => {
   it('rejects non-finite coordinates', () => {
     const invalid = { ...cpuModel.components[0], position: [0, Number.NaN, 0] as [number, number, number] };
     expect(() => createProceduralModel({ ...cpuModel, components: [invalid] })).toThrow(/invalid 3D coordinates/);
+  });
+});
+
+
+describe('model catalog', () => {
+  it('contains three distinct learning models', () => {
+    expect(modelCatalog.map((model) => model.id)).toEqual([
+      'silicon-core-x1',
+      'smartphone-s01',
+      'mechanical-watch-m01',
+    ]);
+  });
+
+  it.each(modelCatalog)('validates model: $name', (model) => {
+    const normalized = createProceduralModel(model);
+    expect(normalized.componentCount).toBe(model.components.length);
+    expect(normalized.components.length).toBeGreaterThan(10);
+  });
+
+  it('includes multiple geometry types beyond basic boxes', () => {
+    const shapes = new Set(modelCatalog.flatMap((model) => model.components.map((part) => part.shape).filter(Boolean)));
+    expect(shapes.has('cylinder')).toBe(true);
+    expect(shapes.has('gear')).toBe(true);
+    expect(shapes.has('ring')).toBe(true);
+    expect(shapes.has('lens')).toBe(true);
   });
 });
