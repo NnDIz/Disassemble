@@ -3,10 +3,16 @@ import { createProceduralModel } from './box';
 import { cpuModel } from '../../data/models/cpu';
 
 describe('createProceduralModel', () => {
-  it('creates a normalized procedural model with a correct component count', () => {
+  it('creates a normalized model with a correct component count', () => {
     const model = createProceduralModel(cpuModel);
     expect(model.componentCount).toBe(9);
     expect(model.components).toHaveLength(9);
+  });
+
+  it('clones coordinate tuples instead of sharing mutable arrays', () => {
+    const model = createProceduralModel(cpuModel);
+    expect(model.components[0].position).not.toBe(cpuModel.components[0].position);
+    expect(model.components[0].size).not.toBe(cpuModel.components[0].size);
   });
 
   it('rejects duplicate component identifiers', () => {
@@ -15,5 +21,21 @@ describe('createProceduralModel', () => {
 
   it('rejects missing parents', () => {
     expect(() => createProceduralModel({ ...cpuModel, components: [{ ...cpuModel.components[0], parentId: 'missing' }] })).toThrow(/Unknown parent/);
+  });
+
+  it('rejects circular parent relationships', () => {
+    const a = { ...cpuModel.components[0], id: 'a', parentId: 'b' };
+    const b = { ...cpuModel.components[1], id: 'b', parentId: 'a' };
+    expect(() => createProceduralModel({ ...cpuModel, components: [a, b] })).toThrow(/Circular/);
+  });
+
+  it('rejects zero or negative dimensions', () => {
+    const invalid = { ...cpuModel.components[0], size: [1, 0, 1] as [number, number, number] };
+    expect(() => createProceduralModel({ ...cpuModel, components: [invalid] })).toThrow(/positive dimensions/);
+  });
+
+  it('rejects non-finite coordinates', () => {
+    const invalid = { ...cpuModel.components[0], position: [0, Number.NaN, 0] as [number, number, number] };
+    expect(() => createProceduralModel({ ...cpuModel, components: [invalid] })).toThrow(/invalid 3D coordinates/);
   });
 });
