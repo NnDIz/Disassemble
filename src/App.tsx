@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Box, Cpu, Layers3, Search, RotateCcw, Maximize2, ChevronRight, CircleHelp, SlidersHorizontal, CircuitBoard, Sparkles, Menu, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Box, Cpu, Layers3, Search, RotateCcw, Maximize2, ChevronRight, CircleHelp, SlidersHorizontal, CircuitBoard, Sparkles, Menu, X, ScanEye, Crosshair, RotateCw } from 'lucide-react';
 import { ModelViewer } from './components/ModelViewer';
 import { cpuModel } from './data/models/cpu';
 import { useExplorerStore } from './store/useExplorerStore';
@@ -21,8 +21,26 @@ export default function App() {
   const setSelected = useExplorerStore((s) => s.setSelected);
   const explode = useExplorerStore((s) => s.explode);
   const setExplode = useExplorerStore((s) => s.setExplode);
+  const xray = useExplorerStore((s) => s.xray);
+  const setXray = useExplorerStore((s) => s.setXray);
+  const isolateSelected = useExplorerStore((s) => s.isolateSelected);
+  const setIsolateSelected = useExplorerStore((s) => s.setIsolateSelected);
+  const autoRotate = useExplorerStore((s) => s.autoRotate);
+  const setAutoRotate = useExplorerStore((s) => s.setAutoRotate);
+  const resetCamera = useExplorerStore((s) => s.resetCamera);
   const selected = useMemo(() => cpuModel.components.find((p) => p.id === selectedId) ?? cpuModel.components[0], [selectedId]);
   const filtered = cpuModel.components.filter((p) => p.name.toLowerCase().includes(query.toLowerCase()));
+  useEffect(() => {
+    const handleShortcut = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        document.getElementById('component-search')?.focus();
+      }
+      if (event.key === 'Escape') setQuery('');
+    };
+    window.addEventListener('keydown', handleShortcut);
+    return () => window.removeEventListener('keydown', handleShortcut);
+  }, []);
 
   return (
     <div className="app-shell">
@@ -48,15 +66,22 @@ export default function App() {
           </aside>
 
           <section className="model-workspace">
-            <div className="model-toolbar"><div><span className="crumb">БИБЛИОТЕКА</span><ChevronRight size={13} /><strong>Silicon Core X1</strong></div><div className="toolbar-actions"><span className="live-tag">PROCEDURAL / 3D</span><button className="icon-button" title="Сбросить разборку" onClick={() => setExplode(0)}><RotateCcw size={16} /></button><button className="icon-button" title="Полноэкранный режим" onClick={() => document.querySelector('.viewer-canvas')?.requestFullscreen()}><Maximize2 size={16} /></button></div></div>
+            <div className="model-toolbar"><div><span className="crumb">БИБЛИОТЕКА</span><ChevronRight size={13} /><strong>Silicon Core X1</strong></div><div className="toolbar-actions">
+                <span className="live-tag">PROCEDURAL / 3D</span>
+                <button className={xray ? 'icon-button toolbar-toggle active' : 'icon-button toolbar-toggle'} title="Рентгеновский режим" aria-pressed={xray} onClick={() => setXray(!xray)}><ScanEye size={16} /></button>
+                <button className={isolateSelected ? 'icon-button toolbar-toggle active' : 'icon-button toolbar-toggle'} title="Изолировать выбранную деталь" aria-pressed={isolateSelected} onClick={() => setIsolateSelected(!isolateSelected)}><Crosshair size={16} /></button>
+                <button className={autoRotate ? 'icon-button toolbar-toggle active' : 'icon-button toolbar-toggle'} title="Автоматическое вращение" aria-pressed={autoRotate} onClick={() => setAutoRotate(!autoRotate)}><RotateCw size={16} /></button>
+                <button className="icon-button" title="Сбросить камеру" onClick={resetCamera}><RotateCcw size={16} /></button>
+                <button className="icon-button" title="Полноэкранный режим" onClick={() => document.querySelector('.viewer-canvas')?.requestFullscreen()}><Maximize2 size={16} /></button>
+              </div></div>
             <ModelViewer components={cpuModel.components} />
-            <div className="explosion-control"><div className="control-label"><span><Layers3 size={15} /> СТЕПЕНЬ РАЗБОРКИ</span><strong>{Math.round(explode * 100)}<small>%</small></strong></div><input aria-label="Степень разборки" type="range" min="0" max="1" step="0.01" value={explode} onChange={(e) => setExplode(Number(e.target.value))} style={{ '--range-progress': explode * 100 + '%' } as React.CSSProperties} /><div className="range-labels"><span>СОБРАНО</span><span>РАЗОБРАНО</span></div></div>
+            <div className="explosion-control"><div className="control-label"><span><Layers3 size={15} /> СТЕПЕНЬ РАЗБОРКИ</span><strong>{Math.round(explode * 100)}<small>%</small></strong></div><div className="explosion-presets"><button onClick={() => setExplode(0)}>Собрать</button><button onClick={() => setExplode(0.5)}>50%</button><button onClick={() => setExplode(1)}>Разобрать</button></div><input aria-label="Степень разборки" type="range" min="0" max="1" step="0.01" value={explode} onChange={(e) => setExplode(Number(e.target.value))} style={{ '--range-progress': explode * 100 + '%' } as React.CSSProperties} /><div className="range-labels"><span>СОБРАНО</span><span>РАЗОБРАНО</span></div></div>
             <div className="model-caption"><div><span className="caption-index">01</span><div><strong>{cpuModel.name}</strong><small>{cpuModel.description}</small></div></div><span className="component-total">{cpuModel.componentCount} УЗЛОВ</span></div>
           </section>
 
           <aside className="inspector">
             <div className="inspector-tabs"><button className={tab === 'components' ? 'tab active' : 'tab'} onClick={() => setTab('components')}>Компоненты</button><button className={tab === 'overview' ? 'tab active' : 'tab'} onClick={() => setTab('overview')}>Обзор</button></div>
-            {tab === 'components' ? <><div className="inspector-title"><div><span>СТРУКТУРА ОБЪЕКТА</span><strong>Компоненты <small>({filtered.length})</small></strong></div><button className="icon-button"><SlidersHorizontal size={15} /></button></div><label className="search-box"><Search size={15} /><input placeholder="Найти компонент..." value={query} onChange={(e) => setQuery(e.target.value)} /><kbd>⌘ K</kbd></label><div className="component-list">{filtered.map((part, index) => <button key={part.id} className={selectedId === part.id ? 'component-row active' : 'component-row'} onClick={() => setSelected(part.id)}><span className="component-number">{String(index + 1).padStart(2, '0')}</span><span className="component-swatch" style={{ background: part.color }} /><span className="component-name">{part.name}<small>{part.kind === 'silicon' ? 'Полупроводниковый узел' : part.kind === 'contact' || part.kind === 'detail' ? 'Контактная система' : 'Корпусной элемент'}</small></span><ChevronRight size={14} /></button>)}</div></> : <div className="overview-panel"><span>ОБ ОБЪЕКТЕ</span><h3>{cpuModel.name}</h3><p>{cpuModel.description}</p><div className="overview-metric"><strong>{cpuModel.componentCount}</strong><span>смоделированных компонентов</span></div><div className="overview-metric"><strong>3D</strong><span>процедурная геометрия</span></div><div className="overview-disclaimer">Учебная модель. Внутренние узлы условные и не соответствуют конкретному коммерческому процессору.</div></div>}
+            {tab === 'components' ? <><div className="inspector-title"><div><span>СТРУКТУРА ОБЪЕКТА</span><strong>Компоненты <small>({filtered.length})</small></strong></div><button className="icon-button"><SlidersHorizontal size={15} /></button></div><label className="search-box"><Search size={15} /><input id="component-search" placeholder="Найти компонент..." value={query} onChange={(e) => setQuery(e.target.value)} /><kbd>Ctrl K</kbd></label><div className="component-list">{filtered.map((part, index) => <button key={part.id} className={selectedId === part.id ? 'component-row active' : 'component-row'} onClick={() => setSelected(part.id)}><span className="component-number">{String(index + 1).padStart(2, '0')}</span><span className="component-swatch" style={{ background: part.color }} /><span className="component-name">{part.name}<small>{part.kind === 'silicon' ? 'Полупроводниковый узел' : part.kind === 'contact' || part.kind === 'detail' ? 'Контактная система' : 'Корпусной элемент'}</small></span><ChevronRight size={14} /></button>)}</div></> : <div className="overview-panel"><span>ОБ ОБЪЕКТЕ</span><h3>{cpuModel.name}</h3><p>{cpuModel.description}</p><div className="overview-metric"><strong>{cpuModel.componentCount}</strong><span>смоделированных компонентов</span></div><div className="overview-metric"><strong>3D</strong><span>процедурная геометрия</span></div><div className="overview-disclaimer">Учебная модель. Внутренние узлы условные и не соответствуют конкретному коммерческому процессору.</div></div>}
             <div className="detail-panel"><div className="detail-kicker">ВЫБРАННЫЙ КОМПОНЕНТ</div><div className="detail-heading"><span className="detail-icon"><Cpu size={17} /></span><h3>{selected.name}</h3></div><p>{selected.description}</p><div className="detail-section"><span>НАЗНАЧЕНИЕ</span><p>{selected.purpose}</p></div><div className="detail-meta"><div><span>МАТЕРИАЛ</span><strong>{selected.material}</strong></div><div><span>ТИП</span><strong>{selected.kind.toUpperCase()}</strong></div></div><button className="learn-more"><CircleHelp size={15} /> Подробнее о компоненте <ChevronRight size={14} /></button></div>
           </aside>
         </section>
