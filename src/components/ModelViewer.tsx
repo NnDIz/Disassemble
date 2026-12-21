@@ -1,5 +1,5 @@
 import { Canvas, useThree } from '@react-three/fiber';
-import { ContactShadows, Environment, OrbitControls } from '@react-three/drei';
+import { ContactShadows, Environment, OrbitControls, RoundedBox } from '@react-three/drei';
 import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import type { ModelComponent } from '../types/model';
@@ -31,34 +31,54 @@ function Part({ part, amount }: { part: ModelComponent; amount: number }) {
   );
 
   return (
-    <mesh
+    <group
       position={position}
       visible={!isolateSelected || selected}
       onClick={(event) => {
         event.stopPropagation();
         setSelected(part.id);
       }}
-      castShadow
-      receiveShadow
     >
-      <boxGeometry args={part.size} />
-      <meshStandardMaterial
-        color={selected ? '#d9c8ff' : part.color}
-        metalness={part.kind === 'contact' || part.kind === 'package' ? 0.72 : 0.32}
-        roughness={0.3}
-        transparent={xray}
-        opacity={xray ? 0.3 : 1}
-        depthWrite={!xray}
-        emissive={selected ? new THREE.Color('#7544ff') : new THREE.Color('#000000')}
-        emissiveIntensity={selected ? 0.45 : 0}
-      />
+      {part.id === 'pins' ? (
+        <group>
+          {Array.from({ length: 144 }, (_, index) => {
+            const row = Math.floor(index / 12);
+            const column = index % 12;
+            return (
+              <mesh key={index} position={[-0.92 + column * 0.167, -0.018, -0.92 + row * 0.167]} castShadow>
+                <boxGeometry args={[0.095, 0.014, 0.095]} />
+                <meshStandardMaterial color="#d8b76a" metalness={0.92} roughness={0.2} />
+              </mesh>
+            );
+          })}
+        </group>
+      ) : (
+        <RoundedBox
+          args={part.size}
+          radius={Math.max(0.004, Math.min(...part.size) * 0.12)}
+          smoothness={3}
+          castShadow
+          receiveShadow
+        >
+          <meshStandardMaterial
+            color={selected ? '#d9c8ff' : part.color}
+            metalness={part.kind === 'contact' || part.kind === 'package' ? 0.72 : 0.32}
+            roughness={0.3}
+            transparent={xray}
+            opacity={xray ? 0.3 : 1}
+            depthWrite={!xray}
+            emissive={selected ? new THREE.Color('#7544ff') : new THREE.Color('#000000')}
+            emissiveIntensity={selected ? 0.45 : 0}
+          />
+        </RoundedBox>
+      )}
       {selected && (
         <lineSegments>
           <edgesGeometry args={[new THREE.BoxGeometry(...part.size.map((v) => v * 1.015) as [number, number, number])]} />
           <lineBasicMaterial color="#c9aaff" />
         </lineSegments>
       )}
-    </mesh>
+    </group>
   );
 }
 
